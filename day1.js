@@ -2001,23 +2001,42 @@ for (let id in ID_COUNTS) {
     COUNTS.push(count);
 }
 
-let sorted_counts = COUNTS.sort();
+let sorted_counts_most_common = [...COUNTS].sort(),
+    sorted_counts_less_common = [...COUNTS].sort().reverse();
 
-let common_ids = [];
+let most_common_ids = [],
+    less_common_ids = [];
 
-let extracted = 0;
-while (extracted < 3 && sorted_counts.length) {
-    let count = sorted_counts.splice(-1, 1);
+let most_common_extracted = 0;
+while (most_common_extracted < 3 && sorted_counts_most_common.length) {
+    let count = sorted_counts_most_common.splice(-1, 1);
     
-    let ids = COUNTS_FOR_IDS[count];
+    let ids = [...COUNTS_FOR_IDS[count]];
 
-    while (ids.length && extracted < 3) {
-        common_ids.push(ids.splice(0, 1));
-        extracted++;
+    while (ids.length && most_common_extracted < 3) {
+        most_common_ids.push(ids.splice(0, 1));
+        most_common_extracted++;
     }
 }
 
-if (common_ids.length === 3) {
-    let total = common_ids[0] * common_ids[1] * common_ids[2];
-    console.log('total', total);
+let less_common_extracted = 0;
+while (less_common_extracted < 3 && sorted_counts_less_common.length) {
+    let count = sorted_counts_less_common.splice(-1, 1);
+    
+    let ids = [...COUNTS_FOR_IDS[count]];
+
+    while (ids.length && less_common_extracted < 3) {
+        less_common_ids.push(ids.splice(0, 1));
+        less_common_extracted++;
+    }
+}
+
+if (most_common_ids.length === 3) {
+    let total = most_common_ids[0] * most_common_ids[1] * most_common_ids[2];
+    console.log('most common', total);
+}
+
+if (less_common_ids.length === 3) {
+    let total = less_common_ids[0] * less_common_ids[1] * less_common_ids[2];
+    console.log('less common', total);
 }
