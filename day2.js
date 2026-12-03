@@ -1,6 +1,7 @@
 // day 2
 let calculateDistanceForProgram = function (program) {
-    let ORDER = {
+
+    const ORDER = {
         'r': 0,
         'o': 1,
         'y': 2,
@@ -38,5 +39,26 @@ let calculateDistanceForProgram = function (program) {
 //console.assert(calculateDistanceForProgram('vbgyor') == 30);
 //console.assert(calculateDistanceForProgram('vvvvvv') == 35);
 
+
+let sortProgram = function (program) {
+    
+    let sorted = program.split('').sort(function (first_step, second_step) {
+        let first_distance = calculateDistanceForProgram([first_step, second_step].join('')),
+            second_distance = calculateDistanceForProgram([second_step, first_step].join(''));
+        if (first_distance < second_distance) {
+            return 1;
+        } else if (first_distance > second_distance) {
+            return -1;
+        } else {
+            return 0;
+        }
+    });
+    return sorted.join('');
+};
+
+//console.assert(sortProgram('vrvbvg') === 'rvvvbg');
+
 let PROGRAM = `yyyyrooroogoyorgvgggvryrrrgoggrrgrrgvrgryrgyryvgyoyyvvooggoryyvvgggvyyyyyrgvroyorrrggrrryrggrygrrorgrggrgrvgrvyvogyrrvvoyrorgyrryrooroogyvrvogvrvryvyvroroorggoyoyoygrvyvrvgyggoggrgyoggyooyryvvygyovorrryvyygyvggrggrrgyggvvrrrgrgyyrogyvovgrrrrggrggoyyrgryrrgrrryyygvrgvvovovyyovrgyoyrrvrgrvrrrrrrorgyrvvrggryrryvgvrgyrvgrvoyovyvgrorrygrrvrovgyrvorovvggyrgovyryvryyyyrrgovrygovvgorvgoryrrygooygvgyrgyvgryyovrryyrvooogrrgygogyrvyvrrgrvrgvrrgrgryyyyroyrvvvorggovyyyrorrvgygggrvryyyoyrggrrrvrgvroyggrrgvororyryooroygyroovyyrvyvyyrrgvvggoyrooyogoyyoyrryrorrrgrgvgvgyogvgorvrvyrgooyyoyyrgyyygrvryrrvgvrrggyvrrvrvgoyyyvgoyvoyryyovrryyyovvvygoggvoygyoovoyoyyovrgrrvrgggrygggvyvvygvgrgvgroygyoyyrrorrroroyoygvvgrrgoyyryvvgyvrovgrogyvryrovovvyorgygvyrvvgryygyygoygryroryyrgovyvvvgroggrygyryyyyygygyyvyorgryyrvggrorgyvoggyrgrrrggyovgvvgyyyyogyroygygvryyrygyrovrryooovygvgryrgrroyyrggvggrgrgvgryroyvgoyvrgyroyygyggrryygrorygrgyorvgoogyyvgggrvrrrrrvvygvryyrryggryogyyrygygyvoyvvvvoggoggryryyrvyrygrorrryyrrrogggyyogyrgvyyryyvryryrryyvgrgvvovorrrgyrgygrvygryyrorvgoryrovyrgryrooorrygvgyggr`;
 calculateDistanceForProgram(PROGRAM);
+
+calculateDistanceForProgram(sortProgram(PROGRAM));
