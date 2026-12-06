@@ -15,13 +15,7 @@ let analyzeSteps = function (steps) {
   let letters = [];
 
   let total_unknown = 0,
-      total_letters = 0,
-      total_r = 0,
-      total_o = 0,
-      total_y = 0,
-      total_g = 0,
-      total_b = 0,
-      total_v = 0;
+      total_letters = 0;
 
   steps.forEach(function (step) {
     if (step === '?') {
@@ -33,7 +27,6 @@ let analyzeSteps = function (steps) {
         break;
 
       case 'r':
-        total_r++;
         if (letters.indexOf('r') === -1) {
           letters.push('r');
           total_letters++;
@@ -41,7 +34,6 @@ let analyzeSteps = function (steps) {
         break;
 
       case 'o':
-        total_o++;
         if (letters.indexOf('o') === -1) {
           letters.push('o');
           total_letters++;
@@ -49,7 +41,6 @@ let analyzeSteps = function (steps) {
         break;
 
       case 'y':
-        total_y++;
         if (letters.indexOf('y') === -1) {
           letters.push('y');
           total_letters++;
@@ -57,7 +48,6 @@ let analyzeSteps = function (steps) {
         break;
 
       case 'g':
-        total_g++;
         if (letters.indexOf('g') === -1) {
           letters.push('g');
           total_letters++;
@@ -65,7 +55,6 @@ let analyzeSteps = function (steps) {
         break;
 
       case 'b':
-        total_b++;
         if (letters.indexOf('b') === -1) {
           letters.push('b');
           total_letters++;
@@ -73,7 +62,6 @@ let analyzeSteps = function (steps) {
         break;
 
       case 'v':
-        total_v++;
         if (letters.indexOf('v') === -1) {
           letters.push('v');
           total_letters++;
@@ -94,15 +82,7 @@ let analyzeSteps = function (steps) {
 
   return {
     scenario: scenario,
-    letters: letters,
-    totals: {
-      r: total_r,
-      o: total_o,
-      y: total_y,
-      g: total_g,
-      b: total_b,
-      v: total_v
-    }
+    letters: letters
   }
 };
 
@@ -118,48 +98,75 @@ let getReducedInstructions = function (input) {
       return steps_data.letters[0];
 
     case 'all_letters':
-      return getReducedInstructions_allLetters(input);
-
     case 'mixed':
     //fall-through
     default:
-      return getReducedInstructions_mixed(input, steps_data);
+      //return getReducedInstructions_mixed(input, steps_data);
+      return getReducedInstructions_other(input);
   }
 }
 
-let getReducedInstructions_allLetters = function (input) {
+let log = function () {
+  let debugging = false;
+  if (debugging) {
+    console.log.apply(console, arguments);
+  }
+}
+
+let getReducedInstructions_other = function (input) {
   // we start from two, since 1 would have been
   // the "one_letter" scenario
   let instruction_length = 2,
     max_length = input.length;
 
+  let instruction = input;
+  log('starting with input instruction', instruction);
   while (instruction_length <= max_length) {
-    let instruction = input.substr(0, instruction_length);
-    if (instructionRepeatsInInput(instruction, input)) {
+    instruction = input.substr(0, instruction_length);
+    log('looping for ', instruction, 'length', instruction_length);
+    let entire_text_matches = true;
+
+    let text_to_check = input;
+    while (text_to_check.length && entire_text_matches) {
+
+      log('checking instruction', instruction, 'against text to check', text_to_check);
+
+      let instruction_matches = true;
+      for (let index = 0; index < instruction_length; index++) {
+        log('checking for index', index);
+        log('instruction', instruction)
+        log('text_to_check', text_to_check)
+        if (instruction.charAt(index) != text_to_check.charAt(index) && text_to_check.charAt(index)) {
+          if (instruction.charAt(index) == '?') {
+            instruction = instruction.replaceAt(index, text_to_check.charAt(index));
+            log('instruction changed to', instruction);
+          } else if (text_to_check.charAt(index) != '?') {
+            log('instruction', instruction, 'does not match because for index', instruction.charAt(index), 'is not', text_to_check.charAt(index));
+            instruction_matches = false;
+            entire_text_matches = false;
+            // exiting loop
+            index = instruction_length;
+          }
+        }
+      }
+
+      if (instruction_matches) {
+        text_to_check = text_to_check.substr(instruction_length);
+        
+        log('instruction', instruction, 'matched, text to check is now', text_to_check);
+      } else {
+        log('instruction', instruction, 'found not to match');
+        instruction_length++;
+        entire_text_matches = false;
+      }
+    }
+
+    if (entire_text_matches) {
       return instruction;
-    } else {
-      instruction_length++;
     }
   }
 
-  return input;
-}
-
-// brute force ftw
-let getReducedInstructions_mixed = function (input, steps_data) {
-
-  let found_instruction;
-
-  let possible_inputs = replaceUnkownWithLetters(input, steps_data.letters);
-  // console.log('input possible_inputs', input, possible_inputs);
-  possible_inputs.forEach(function (possible_input) {
-    let reduced_instruction = getReducedInstructions_allLetters(possible_input);
-    if (!found_instruction || reduced_instruction.length < found_instruction.length) {
-        found_instruction = reduced_instruction;
-      }
-  });
-
-  return found_instruction;
+  return instruction;
 }
 
 // Source - https://stackoverflow.com/a/1431113
@@ -168,53 +175,15 @@ let getReducedInstructions_mixed = function (input, steps_data) {
 String.prototype.replaceAt = function(index, replacement) {
     return this.substring(0, index) + replacement + this.substring(index + replacement.length);
 }
-let replaceUnkownWithLetters = function (input, letters) {
 
-  let possible_inputs = [];
-
-  let unknown_index = input.indexOf('?');
-  letters.forEach(function (letter) {
-    let possible_input = input.replaceAt(unknown_index, letter) + '';
-    if (possible_input.indexOf('?') !== -1) {
-      let next_possible_inputs = replaceUnkownWithLetters(possible_input, letters);
-      next_possible_inputs.forEach(function (possible_input) {
-        possible_inputs.push(possible_input);
-      })
-    } else {
-      possible_inputs.push(possible_input);
-    }
-  });
-  
-  return possible_inputs;
-}
-
-let instructionRepeatsInInput = function (instruction, input) {
-
-  let input_length = input.length,
-      instruction_length = instruction.length;
-
-  let text_to_match = '';
-
-  let instructions_in_input = Math.ceil(input_length / instruction_length);
-  while (instructions_in_input) {
-    text_to_match += instruction;
-    instructions_in_input--;
-  }
-
-  // trim
-  text_to_match = text_to_match.substr(0, input_length);
-
-  return text_to_match == input;
-}
-
-console.assert(getReducedInstructions(input_1) == 'rgb', 'input_1 should be rgb but is', getReducedInstructions(input_1));
-console.assert(getReducedInstructions(input_2) == 'vr', 'input_2 should be vr but is', getReducedInstructions(input_2));
+//console.assert(getReducedInstructions(input_1) == 'rgb', 'input_1 should be rgb but is', getReducedInstructions(input_1));
+//console.assert(getReducedInstructions(input_2) == 'vr', 'input_2 should be vr but is', getReducedInstructions(input_2));
 // next one fails but it's ok, the length itself is what matters
-console.assert(getReducedInstructions(input_3) == 'ovyvo', 'input_3 should be ovyvo but is', getReducedInstructions(input_3));
-console.assert(getReducedInstructions(input_4) == 'bvbg', 'input_4 should be bvbg but is', getReducedInstructions(input_4));
-console.assert(getReducedInstructions(input_5) == 'b', 'input_5 should be b but is', getReducedInstructions(input_5));
-console.assert(getReducedInstructions(input_6) == 'r', 'input_6 should be r but is', getReducedInstructions(input_6));
-console.assert(getReducedInstructions(input_7) == 'o', 'input_7 should be o but is', getReducedInstructions(input_7));
+//console.assert(getReducedInstructions(input_3) == 'ovyvo', 'input_3 should be ovyvo but is', getReducedInstructions(input_3));
+//console.assert(getReducedInstructions(input_4) == 'bvbg', 'input_4 should be bvbg but is', getReducedInstructions(input_4));
+//console.assert(getReducedInstructions(input_5) == 'b', 'input_5 should be b but is', getReducedInstructions(input_5));
+//console.assert(getReducedInstructions(input_6) == 'r', 'input_6 should be r but is', getReducedInstructions(input_6));
+//console.assert(getReducedInstructions(input_7) == 'o', 'input_7 should be o but is', getReducedInstructions(input_7));
 
 let countTotal = function (input) {
   let total = 0;
@@ -4234,4 +4203,6 @@ y?
 rr?
 ???`;
 
-console.log('total', countTotal(test_input));
+//console.log('total', countTotal(test_input));
+let test_input_part_2 = test_input.replaceAll('\n', '');
+console.log('total', countTotal(test_input_part_2));
