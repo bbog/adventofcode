@@ -34,12 +34,6 @@ let calculateDistanceForProgram = function (program) {
     return TOTAL_DISTANCE;
 }
 
-//console.assert(calculateDistanceForProgram('obbvb') == 16);
-//console.assert(calculateDistanceForProgram('roygbv') == 11);
-//console.assert(calculateDistanceForProgram('vbgyor') == 30);
-//console.assert(calculateDistanceForProgram('vvvvvv') == 35);
-
-
 let sortProgram = function (program) {
     
     let sorted = program.split('').sort(function (first_step, second_step) {
@@ -58,7 +52,7 @@ let sortProgram = function (program) {
 
 //console.assert(sortProgram('vrvbvg') === 'rvvvbg');
 
-let PROGRAM = `yyyyrooroogoyorgvgggvryrrrgoggrrgrrgvrgryrgyryvgyoyyvvooggoryyvvgggvyyyyyrgvroyorrrggrrryrggrygrrorgrggrgrvgrvyvogyrrvvoyrorgyrryrooroogyvrvogvrvryvyvroroorggoyoyoygrvyvrvgyggoggrgyoggyooyryvvygyovorrryvyygyvggrggrrgyggvvrrrgrgyyrogyvovgrrrrggrggoyyrgryrrgrrryyygvrgvvovovyyovrgyoyrrvrgrvrrrrrrorgyrvvrggryrryvgvrgyrvgrvoyovyvgrorrygrrvrovgyrvorovvggyrgovyryvryyyyrrgovrygovvgorvgoryrrygooygvgyrgyvgryyovrryyrvooogrrgygogyrvyvrrgrvrgvrrgrgryyyyroyrvvvorggovyyyrorrvgygggrvryyyoyrggrrrvrgvroyggrrgvororyryooroygyroovyyrvyvyyrrgvvggoyrooyogoyyoyrryrorrrgrgvgvgyogvgorvrvyrgooyyoyyrgyyygrvryrrvgvrrggyvrrvrvgoyyyvgoyvoyryyovrryyyovvvygoggvoygyoovoyoyyovrgrrvrgggrygggvyvvygvgrgvgroygyoyyrrorrroroyoygvvgrrgoyyryvvgyvrovgrogyvryrovovvyorgygvyrvvgryygyygoygryroryyrgovyvvvgroggrygyryyyyygygyyvyorgryyrvggrorgyvoggyrgrrrggyovgvvgyyyyogyroygygvryyrygyrovrryooovygvgryrgrroyyrggvggrgrgvgryroyvgoyvrgyroyygyggrryygrorygrgyorvgoogyyvgggrvrrrrrvvygvryyrryggryogyyrygygyvoyvvvvoggoggryryyrvyrygrorrryyrrrogggyyogyrgvyyryyvryryrryyvgrgvvovorrrgyrgygrvygryyrorvgoryrovyrgryrooorrygvgyggr`;
+let PROGRAM = `redacted`;
 calculateDistanceForProgram(PROGRAM);
 
 calculateDistanceForProgram(sortProgram(PROGRAM));
