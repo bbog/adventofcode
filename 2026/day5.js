@@ -2,6 +2,15 @@
 
 let INPUT = `redacted`;
 
+/*
+[A]: When pressed, appends A to the displayed value. (If the displayed value was 0, it is replaced with A instead.) So, if the screen currently shows 0, pushing [3] once would change the value to 3, and pushing it a second time would change the value to 33.
+[*A]: When pressed, multiplies the displayed value by A. If the screen currently shows 0, pushing [*11] once would leave the value as 0; if the screen currently shows 123, pushing [*11] would change the value to 1353.
+[/A]: When pressed, divides the displayed value by A, rounded down. If the screen currently shows 118, pushing [/7] would change the value to 16; pushing [/7] again would change the value to 2.
+[A->B]: When pressed, replaces all instances of A in the displayed value with B. If the screen currently shows 101, pushing [1->8] would change the value to 808. If the screen currently shows 0, pushing [0->8] would change the value to 8.
+[oct]: When pressed, replaces the displayed value with the digits of its octal representation. If the screen currently shows 123, pushing [oct] would change the value to 173; pushing [oct] a second time would change the value to 255.
+[bksp]: When pressed, removes the rightmost digit of the displayed value. (If the displayed value only had one digit, the value becomes 0 instead.) If the screen currently shows 26, pushing [bksp] would change the value to 2; pushing [bksp] a second time would change the value to 0, and pushing [bksp] again would leave the value as 0.
+*/
+
 let getKeysFromInput = function (input) {
   let keys = input.split(' ');
   keys = keys.map(function (key) {
@@ -25,11 +34,11 @@ let interpretKey = function (key) {
   } else if (key.indexOf('*') === 0) {
     type = 'multiply';
     value = key.replaceAll('*', '');
-    value = parseInt(10, value);
+    value = parseInt(value, 10);
   } else if (key.indexOf('/') === 0) {
     type = 'divide';
     value = key.replaceAll('/', '');
-    value = parseInt(10, value);
+    value = parseInt(value, 10);
   } else if (key.indexOf('->') !== -1) {
     type = 'replace';
     let parts = key.split('->');
@@ -37,7 +46,7 @@ let interpretKey = function (key) {
     to   = parts[1];
   } else {
     type = 'digit';
-    value = parseInt(key);
+    value = parseInt(key, 10);
   }
 
   return {
@@ -49,45 +58,52 @@ let interpretKey = function (key) {
 };
 
 let pressKey = function (number, key) {
+
+  let new_number;
+
   let key_data = interpretKey(key);
   //console.log('key', key_data.type, key_data.value, key_data.from, key_data.to);
   switch (key_data.type) {
     case 'digit':
       if (number == 0) {
-        number = key_data.value;
+        new_number = key_data.value;
       } else {
-        number = number + '' + key_data.value;
-        number = parseInt(number, 10);
+        new_number = number + '' + key_data.value;
+        new_number = parseInt(new_number, 10); 
       }
       break;
 
     case 'multiply':
-      number = number * key_data.value;
+      new_number = number * key_data.value;
       break;
 
     case 'divide':
-      number = Math.floor(number / key_data.value);
+      new_number = Math.floor(number / key_data.value);
       break;
 
     case 'replace':
-      number = String(number).replaceAll(key_data.from, key_data.to);
-      number = parseInt(number, 10);
+      new_number = String(number).replaceAll(key_data.from, key_data.to);
+      new_number = parseInt(new_number, 10);
       break;
 
     case 'octal':
-      number = parseInt(number.toString(8), 10);
+      new_number = parseInt(number.toString(8), 10);
       break;
 
     case 'backspace':
-      number = String(number);
-      if (number.length <= 1) {
-        number = 0;
+      new_number = String(number);
+      if (new_number.length <= 1) {
+        new_number = 0;
       } else {
-        number = number.substr(0, number.length - 1);
-        number = parseInt(number, 10);
+        new_number = new_number.substr(0, new_number.length - 1);
+        new_number = parseInt(new_number, 10);
       }
       break;
   }
+
+  if (new_number <= 9999) {
+    number = new_number;
+  } 
 
   return number;
 };
@@ -164,19 +180,51 @@ let getKeysCombinations = function (keys) {
 }
 
 let KEYS = getKeysFromInput(INPUT);
-let KEYS_COMBINATIONS = getKeysCombinations(KEYS);
+//let KEYS_COMBINATIONS = getKeysCombinations(KEYS);
 
 let numbers = new Set();
 
+/*
 for (let key_values of KEYS_COMBINATIONS) {
   let set_keys = key_values.split('.');
   let number = pressKeys(set_keys);
   numbers.add(number);
 }
+*/
+
+let keepPressingKeys = function (seed, key_index) {
+  
+  let key = KEYS[key_index];
+
+  //console.log('keepPressingKeys', seed, key_index, key)
+  let number = pressKey(seed, key);
+
+  if (number == seed) {
+    if (key_index + 1 < KEYS.length) {
+      keepPressingKeys(number, key_index + 1)
+    }
+  } else {
+    if (!numbers.has(number)) {
+      numbers.add(number);
+      loopTroughKeys(number);
+    }
+  }
+};
+
+let loopTroughKeys = function (seed) {
+  let key_index = 0,
+      total_keys = KEYS.length;
+  for ( ; key_index < total_keys; key_index++) {
+    keepPressingKeys(seed, key_index);
+  }
+}
+
+let seed = 0;
+loopTroughKeys(seed);
+
 
 let TOTAL = 0;
 for (let number of numbers) {
   TOTAL += number;
 }
-
 console.log(TOTAL);
