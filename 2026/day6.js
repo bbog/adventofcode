@@ -38,17 +38,12 @@ function parseInputAndGetStructure (input) {
     return structure;
 }
 
-function getStructureCenter (structure) {
-    
-    let center = '';
-
-    let max_connections = 0;
+function buildLightsGrid(structure) {
 
     let total_connectors = 0;
 
     let corners= [],
         edges = [];
-
 
     for (let connector in structure) {
 
@@ -56,11 +51,6 @@ function getStructureCenter (structure) {
         
         let connections = structure[connector],
             total_connections = connections.length;
-
-        if (total_connections > max_connections) {
-            center = connector;
-            max_connections = total_connections;
-        }
 
         if (total_connections === 2) {
             corners.push(connector);
@@ -141,6 +131,75 @@ function getStructureCenter (structure) {
         }
     }
 
+    return lights_grid;
+}
+
+function rotateGridClockwise (lights_grid) {
+    // Source - https://stackoverflow.com/a/58668351
+    // Posted by Nitin Jadhav, modified by community. See post 'Timeline' for change history
+    // Retrieved 2026-12-22, License - CC BY-SA 4.0
+
+    return lights_grid[0].map((val, index) => lights_grid.map(row => row[index]).reverse());
+}
+
+function flipGridX (lights_grid) {
+
+    let grid_size = lights_grid[0].length;
+
+    let flipped_grid = [];
+    for (let index = 0; index < grid_size; index++) {
+        flipped_grid[index] = [];
+    }
+
+    for (let row_index = 0; row_index < grid_size; row_index++) {
+        for (let column_index = 0; column_index < grid_size; column_index++) {
+            flipped_grid[row_index][grid_size - 1 - column_index] = lights_grid[row_index][column_index];
+        }
+    }
+
+    return flipped_grid;
+}
+
+function flipGridY (lights_grid) {
+
+    let grid_size = lights_grid[0].length;
+
+    let flipped_grid = [];
+    for (let index = 0; index < grid_size; index++) {
+        flipped_grid[index] = [];
+    }
+
+    for (let row_index = 0; row_index < grid_size; row_index++) {
+        for (let column_index = 0; column_index < grid_size; column_index++) {
+            flipped_grid[grid_size - 1 - row_index][column_index] = lights_grid[row_index][column_index];
+        }
+    }
+
+    return flipped_grid;
+}
+
+function getLightCoordinates (id, lights_grid) {
+    let grid_size = lights_grid[0].length;
+    
+    for (let row_index = 0; row_index < grid_size; row_index++) {
+        for (let column_index = 0; column_index < grid_size; column_index++) {
+            if (lights_grid[row_index][column_index] == id) {
+                return {
+                    x: column_index,
+                    y: row_index
+                }
+            }
+        }
+    }
+}
+
+function getStructureCenter (structure) {
+    
+    let center = '';
+
+    let lights_grid = buildLightsGrid(structure),
+        grid_size = lights_grid[0].length;    
+
     let center_index = Math.floor(grid_size / 2);
 
     //console.log(lights_grid);
@@ -150,9 +209,184 @@ function getStructureCenter (structure) {
     return center;
 }
 
+
+
 //const structure = parseInputAndGetStructure(TEST_INPUT);
 const structure = parseInputAndGetStructure(INPUT);
 
-const center = getStructureCenter(structure);
+//const center = getStructureCenter(structure);
+//console.log(center);
 
-console.log(center);
+function coordinatesMatchConditions (c1, c2, c3) {
+
+    //The light with ID 1 goes at coordinates redacted,redacted.
+    //The light with ID 2 goes at coordinates redacted,redacted.
+    //The light with ID 3 goes at coordinates redacted,redacted.
+
+    // redacted < redacted < redacted
+    if (c2.x < c1.x && c1.x < c3.x) {
+        // redacted < redacted < redacted
+        if (c1.y < c3.y && c3.y < c2.y) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function solvePart2_getCorrectRotation (lights_grid) {
+    
+    let light_1_coordinates = getLightCoordinates(1, lights_grid),
+        light_2_coordinates = getLightCoordinates(2, lights_grid),
+        light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes');
+        return lights_grid;
+    }
+    
+    // rotation 1
+    lights_grid = rotateGridClockwise(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after rotation 1');
+        return lights_grid;
+    }
+
+    // rotation 2
+    lights_grid = rotateGridClockwise(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after rotation 2');
+        return lights_grid;
+    }
+
+    // rotation 3
+    lights_grid = rotateGridClockwise(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after rotation 3');
+        return lights_grid;
+    }
+    
+    // flip X
+    lights_grid = flipGridX(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after flip X');
+        return lights_grid;
+    }
+
+    // flip X rotate 1
+    lights_grid = rotateGridClockwise(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after flip X rotation 1');
+        return lights_grid;
+    }
+
+    // flip X rotate 2
+    lights_grid = rotateGridClockwise(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after flip X rotation 2');
+        return lights_grid;
+    }
+
+    // flip X rotate 3
+    lights_grid = rotateGridClockwise(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after flip X rotation 3');
+        return lights_grid;
+    }
+
+    // flip Y
+    lights_grid = flipGridY(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after flip Y')
+    }
+
+    // flip Y rotate 1
+    lights_grid = rotateGridClockwise(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after flip Y rotation 1');
+        return lights_grid;
+    }
+
+    // flip Y rotate 2
+    lights_grid = rotateGridClockwise(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after flip Y rotation 2');
+        return lights_grid;
+    }
+
+    // flip Y rotate 3
+    lights_grid = rotateGridClockwise(lights_grid);
+    light_1_coordinates = getLightCoordinates(1, lights_grid);
+    light_2_coordinates = getLightCoordinates(2, lights_grid);
+    light_3_coordinates = getLightCoordinates(3, lights_grid);
+
+    if (coordinatesMatchConditions(light_1_coordinates, light_2_coordinates, light_3_coordinates)) {
+        console.log('yes after flip Y rotation 3');
+        return lights_grid;
+    }
+}
+
+function solvePart2 (structure) {
+
+    let lights_grid = buildLightsGrid(structure);
+    
+    lights_grid = solvePart2_getCorrectRotation(lights_grid);
+
+    let light_1_coordinates = getLightCoordinates(1, lights_grid);
+
+    let light_2026_coordinates =  getLightCoordinates(2026, lights_grid);
+    //The light with ID 1 goes at coordinates redacted,redacted.
+
+    //console.log(light_1_coordinates)
+    //console.log(light_2026_coordinates)
+
+    let diff_x = redacted - light_1_coordinates.x,
+        diff_y = redacted - light_1_coordinates.y;
+
+    let x = light_2026_coordinates.x + diff_x,
+        y = light_2026_coordinates.y + diff_y;
+
+    console.log(x + ',' + y);
+
+}
+solvePart2(structure);
